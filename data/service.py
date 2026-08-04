@@ -199,11 +199,6 @@ class Transition(dbus.service.Object):
             # For testing
             return
         
-        if self.dbus_info is None:
-            self.dbus_info = dbus.Interface(conn.get_object('org.freedesktop.DBus',
-                '/org/freedesktop/DBus/Bus', False), 'org.freedesktop.DBus')
-        pid = self.dbus_info.GetConnectionUnixProcessID(sender)
-        
         if self.polkit is None:
             self.polkit = dbus.Interface(dbus.SystemBus().get_object(
                 'org.freedesktop.PolicyKit1',
@@ -213,8 +208,7 @@ class Transition(dbus.service.Object):
         
         try:
             (is_auth, _, details) = self.polkit.CheckAuthorization(
-                ('unix-process', {'pid': dbus.UInt32(pid, variant_level=1),
-                'start-time': dbus.UInt64(0, variant_level=1)}), 
+                ('system-bus-name', {'name': dbus.String(sender, variant_level=1)}), 
                 privilege, {'': ''}, dbus.UInt32(1), '', timeout=600
             )
 
